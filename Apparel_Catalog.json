@@ -995,6 +995,108 @@
     "isPaid": false
   },
   {
+    "id": 140,
+    "assetName": "Apparel_DollDress",
+    "apparelName": "Doll_Dress_01",
+    "displayName": "Doll Dress",
+    "slotId": 4,
+    "slotName": "FullBody",
+    "slotZh": "全身套装",
+    "allSlots": [
+      "FullBody"
+    ],
+    "suppresses": [
+      "Upper",
+      "Lower"
+    ],
+    "disableHair": false,
+    "disableFacialHair": false,
+    "img": "Apparel_DollDress.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 2,
+    "displayNameHans": "娃娃裙",
+    "displayNameHant": "娃娃裙",
+    "idStr": "155f3751-8517-4fc7-b023-90f1da6a5a61",
+    "isPaid": false,
+    "notDone": true
+  },
+  {
+    "id": 134,
+    "assetName": "Apparel_DollDress_Female",
+    "apparelName": "Doll_Dress_01_Female",
+    "displayName": "Doll Dress",
+    "slotId": 4,
+    "slotName": "FullBody",
+    "slotZh": "全身套装",
+    "allSlots": [
+      "FullBody"
+    ],
+    "suppresses": [
+      "Upper",
+      "Lower"
+    ],
+    "disableHair": false,
+    "disableFacialHair": false,
+    "img": "Apparel_DollDress_Female.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 1,
+    "displayNameHans": "娃娃裙",
+    "displayNameHant": "娃娃裙",
+    "idStr": "9f56eb11-725d-461e-9d6c-c992c0099ac2",
+    "isPaid": false,
+    "notDone": true
+  },
+  {
+    "id": 143,
+    "assetName": "Apparel_DollMask",
+    "apparelName": "Doll_Mask_01",
+    "displayName": "Doll Mask",
+    "slotId": 5,
+    "slotName": "Face",
+    "slotZh": "面部/眼镜",
+    "allSlots": [
+      "Face"
+    ],
+    "suppresses": [
+      "Hat"
+    ],
+    "disableHair": true,
+    "disableFacialHair": true,
+    "img": "Apparel_DollMask.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 2,
+    "displayNameHans": "娃娃面具",
+    "displayNameHant": "娃娃面具",
+    "idStr": "b9b3bb40-e36d-4b36-be1e-09200c1bb83e",
+    "isPaid": false,
+    "notDone": true
+  },
+  {
+    "id": 146,
+    "assetName": "Apparel_DollMask_Female",
+    "apparelName": "Doll_Mask_01_Female",
+    "displayName": "Doll Mask",
+    "slotId": 5,
+    "slotName": "Face",
+    "slotZh": "面部/眼镜",
+    "allSlots": [
+      "Face"
+    ],
+    "suppresses": [
+      "Hat"
+    ],
+    "disableHair": true,
+    "disableFacialHair": true,
+    "img": "Apparel_DollMask_Female.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 1,
+    "displayNameHans": "娃娃面具",
+    "displayNameHant": "娃娃面具",
+    "idStr": "b25e5c00-9e5b-4888-9d3f-ca6804fcd989",
+    "isPaid": false,
+    "notDone": true
+  },
+  {
     "id": 5,
     "assetName": "Apparel_DressPants",
     "apparelName": "Suit_Pants_01",
@@ -1037,6 +1139,51 @@
     "displayNameHant": "皮鞋",
     "idStr": "d7e55403-9a5e-4403-b0e5-d7e55403b0e5",
     "isPaid": false
+  },
+  {
+    "id": 149,
+    "assetName": "Apparel_DripJacket",
+    "apparelName": "Jacket_Drip_01",
+    "displayName": "Fresh Drip Jacket",
+    "slotId": 0,
+    "slotName": "Upper",
+    "slotZh": "上装",
+    "allSlots": [
+      "Upper"
+    ],
+    "suppresses": [],
+    "disableHair": false,
+    "disableFacialHair": false,
+    "img": "Apparel_DripJacket.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 2,
+    "displayNameHans": "Fresh Drip 夹克",
+    "displayNameHant": "Fresh Drip 夾克",
+    "idStr": "225d67ad-7b8b-4311-b7e9-6d6df6705346",
+    "isPaid": false
+  },
+  {
+    "id": 151,
+    "assetName": "Apparel_Fedora",
+    "apparelName": "Fedora_01",
+    "displayName": "Fedora",
+    "slotId": 3,
+    "slotName": "Hat",
+    "slotZh": "头部/帽子",
+    "allSlots": [
+      "Hat"
+    ],
+    "suppresses": [],
+    "disableHair": true,
+    "disableFacialHair": false,
+    "img": "Apparel_Fedora.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 0,
+    "displayNameHans": "软呢帽",
+    "displayNameHant": "軟呢帽",
+    "idStr": "3f7fa568-df86-4fa8-ab1d-da781703c23a",
+    "isPaid": false,
+    "notDone": true
   },
   {
     "id": 114,
@@ -1169,6 +1316,37 @@
     "itemDefId": 1
   },
   {
+    "id": 152,
+    "assetName": "Apparel_GanglerOnesie",
+    "apparelName": "Gangler_Onesie_01",
+    "displayName": "Gangler Onesie",
+    "slotId": 4,
+    "slotName": "FullBody",
+    "slotZh": "全身套装",
+    "allSlots": [
+      "FullBody"
+    ],
+    "suppresses": [
+      "Upper",
+      "Lower",
+      "Shoes",
+      "Hat",
+      "Face",
+      "Wrist",
+      "Waist"
+    ],
+    "disableHair": true,
+    "disableFacialHair": true,
+    "img": "Apparel_GanglerOnesie.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 2,
+    "displayNameHans": "Gangler 连体衣",
+    "displayNameHant": "Gangler 連身衣",
+    "idStr": "6f0bdb1c-eab5-4f28-af2d-0f105cf7bfe1",
+    "isPaid": false,
+    "notDone": true
+  },
+  {
     "id": 12,
     "assetName": "Apparel_Glasses",
     "apparelName": "Glasses_01",
@@ -1272,6 +1450,8 @@
       "Lower",
       "Shoes",
       "Hat",
+      "Face",
+      "Wrist",
       "Waist"
     ],
     "disableHair": true,
@@ -1281,7 +1461,7 @@
     "hiddenBodyMask": 0,
     "displayNameHans": "Hazmat",
     "displayNameHant": "Hazmat",
-    "idStr": "",
+    "idStr": "b381e340-3ab9-469e-bbb7-cd359ab932f2",
     "isPaid": false
   },
   {
@@ -1597,7 +1777,8 @@
     "bundleId": "apparel.maid_dress",
     "bundleNameHans": "女仆装",
     "bundleNameHant": "女僕裝",
-    "bundleNameEn": "Maid Dress"
+    "bundleNameEn": "Maid Dress",
+    "itemDefId": 2
   },
   {
     "id": 120,
@@ -1626,7 +1807,8 @@
     "bundleId": "apparel.maid_dress",
     "bundleNameHans": "女仆装",
     "bundleNameHant": "女僕裝",
-    "bundleNameEn": "Maid Dress"
+    "bundleNameEn": "Maid Dress",
+    "itemDefId": 2
   },
   {
     "id": 96,
@@ -3409,6 +3591,31 @@
     "displayNameHant": "手錶",
     "idStr": "65801524-391b-4c92-a3c3-602ce5acd535",
     "isPaid": false
+  },
+  {
+    "id": 150,
+    "assetName": "Apparel_WyrmMask",
+    "apparelName": "Wyrm_Mask",
+    "displayName": "Wyrm Mask",
+    "slotId": 5,
+    "slotName": "Face",
+    "slotZh": "面部/眼镜",
+    "allSlots": [
+      "Face"
+    ],
+    "suppresses": [
+      "Hat"
+    ],
+    "disableHair": true,
+    "disableFacialHair": true,
+    "img": "Apparel_WyrmMask.png",
+    "notInCreator": false,
+    "hiddenBodyMask": 0,
+    "displayNameHans": "蠕虫面具",
+    "displayNameHant": "蠕蟲面具",
+    "idStr": "8f58360e-89a4-4431-9e6b-e905d680aa4a",
+    "isPaid": false,
+    "notDone": true
   },
   {
     "id": 160,

@@ -1,142 +1,64 @@
 # The Classrooms 存档编辑器 (The Classrooms Save Editor)
 
 本项目是一个基于 Web 的纯静态 GUI 存档编辑器，专为恐怖探索游戏 *The Classrooms* 设计。  
-全面适配游戏 **Update 0.10.2+**（版本号 `0.10.2.914`），完整支持主线剧情、无尽模式、自定义无尽模式、10槽位独立存档、换装试衣间及玩家预设档案。
+全面适配游戏 **Update 0.10.3.965**（`0100300965`），采用 **前置档案槽位选择器 + 三大独立模式卡片 + 档案与解锁中心**，支持从零一键创建初始化存档、直接导出 `.reg` 写入主存档、多档案多槽位、全新 Custom Mode（挑战配置 / 对局记录 / 局内存档）、6 格快捷栏与换装试衣间。
 
 ![preview](https://the-classrooms.zgqinc.gq/preview.png)
 
 ---
 
+## 📍 存档路径与互相覆盖机制（已按 0.10.3 代码实测）
+
+游戏**并没有**把实时存档迁移到 `AppData\LocalLow`。当前三个路径的真实职责如下：
+
+| 优先级 / 角色 | 路径 | 实际情况与覆盖机制 |
+| :--- | :--- | :--- |
+| **① 真正主存档（最稳推荐）** | `HKEY_CURRENT_USER\Software\Xefier Games and Hillcrest Games\The Classrooms` | 游戏运行时真正读写的主存档仍在 **Windows 注册表 (`PlayerPrefs` / `SafePlayerPrefsPersistence`)**，**包含全部存档**（含仅限本地的 `Custom Mode Runs` 与 `Custom Run <id>`）。用编辑器导出 **`.reg` 并双击导入**后立即生效，并在下次保存时同步回云端。 |
+| **② Steam 云存档镜像** | `C:\Program Files (x86)\Steam\userdata\<你的SteamID32>\2099110\remote` | 纯文本 JSON 镜像，**不含 `Custom Mode Runs` 与 `Custom Run <id>`**。游戏启动时仅当 Steam `remotecache.vdf` 记录的云端时间戳发生变化且本地未改，才会拉取覆盖注册表；直接覆盖文件但 Steam 未更新时间戳时（尤其关闭云存档时）会被判定为 `unchanged` 而忽略。 |
+| **③ 本地自动备份（非实时存档）** | `%USERPROFILE%\AppData\LocalLow\Xefier Games and Hillcrest Games\The Classrooms` | 根目录**没有实时存档**；`SaveBackups\<存档名>\*.json` 是带外层包装（`Save/Created/Kind/Size/GameVersion/Data`）的每日备份快照。直接改它游戏**不会读取**，仅在游戏内 **Settings → Game → Save Backups → Restore** 手动还原时，才会覆盖注册表并替换云端。 |
+
+> **启动同步判定（`_SteamCloudSync` 比对 `Local` 与 `Cloud` 时间戳）**：
+> 1. **只改云端 (`remotecache.vdf` 的 `time` 变化)** → `remote` 覆盖注册表；
+> 2. **只改注册表（或双击导入 `.reg` 且云端未变）** → 保留注册表，下次保存上传覆盖云端；
+> 3. **两边都改了** → 弹出冲突选择窗（`SteamCloudConflict`）；
+> 4. **本地为空或损坏** → 云端覆盖本地。
+
+---
+
 ## 🌟 功能列表
 
-### 1. 核心与兼容性
-* **全存档类型与 10 大存档槽位覆盖**：
-  * **主线故事存档**：`Auto Save` 及 `Auto Save (Slot 2)` ~ `(Slot 10)`
-  * **无尽模式存档**：`Non Linear` 及 `Non Linear (Slot 2)` ~ `(Slot 10)`
-  * **无尽自定义模式存档**：`Non Linear Custom` 及 `Non Linear Custom (Slot 2)` ~ `(Slot 10)`（自动向下兼容并平滑升级旧版存档）
-  * **角色试衣间预设**：`Character Presets`
-  * **玩家档案**：`Player Profile` / `CustomCharacter`
-* **双格式完美兼容**：
-  * **JSON 文件**：原生支持 Steam 云存档目录中的纯文本 `.json` 文件。
-  * **注册表 `.reg` 文件**：内置二进制 Hex 解析引擎，支持 Windows 注册表导出文件（自动识别 UTF-16LE 编码并转化为可编辑对象）。
-* **多选与文件夹一键导入**：支持同时拖入多个存档文件，或直接选择 Steam `remote` 存档文件夹整体导入。
-* **双模式分栏与智能切换**：左栏固定显示主线故事模式（Auto Save），右栏支持 **[ 🎮 标准 ] [ ⚙️ 自定义 ]** 模式无缝切换，不同存档槽位同屏管理互不干扰。
-* **状态识别徽章**：顶部实时指示当前载入的文件格式（`JSON` / `REG`）以及已激活的存档模块与槽位序号（`Story (Slot N)` / `Endless` / `Custom` / `Presets` / `Profile`）。
+### 1. 前置存档槽位选择 & 一键创建模式存档
+* 顶部常驻 **档案槽位 (`Slot 1~5+`)** 与 **剧情存档 (`Save 1~5`)** 下拉选择器，无需先导入文件即可定位目标槽位（自动映射为 `Auto Save` / `Auto Save (Save N) (Slot M)` / `Non Linear (Slot M)` / `Non Linear Custom (Slot M)`）。
+* 支持 **「✨ 新建/编辑槽位」** 从零工作；任意模式在当前槽位尚未创建时，提供 **一键创建 `0.10.3.965` 初始化存档**（包括 `Story`、`Descent`、`Custom Mode Profiles`、`Custom Mode Runs` 与旧版 `Non Linear Custom`）。
 
----
+### 2. 三大独立模式卡片 + 档案与解锁中心
+* **基础属性 / 关卡磁带 / 物品栏** 共享同步的 **3 张模式卡片**（`Story` / `Descent` / `Custom`），下方仅展开当前选中模式的全宽面板。
+* **Custom Mode 全链路编辑**：
+  * `Custom Mode Profiles`：挑战配置 CRUD、默认模式/顺序/循环/生命/`rev`、单挑战 `.json` 导入导出、**1~20 关序列编辑器**及活跃 Run 锁定提示。
+  * `Custom Mode Runs`：对局记录编辑（关卡索引、`Seed`、`Deaths`、`consoleUsed` 重置）及删除对局解锁挑战。
+  * `Custom Run <id>` / 旧版 `Non Linear Custom*`：完整编辑局内属性、区域次数、物品栏与快捷栏。
+* **档案与选项 (`Profile & Settings`)**：
+  * `Player Profile`：`Custom Mode Unlock`、`Custom Character Unlock`、`Story Levels Reached`（9 节开关）、`Items Obtained`（一键记录仅包含**已实装可获取**物品，自动排除未实装/已替换/展示/机关/活动物品）、`Save Slot Name N` 档案重命名。
+  * `Settings`（注册表 `Settings_h649772672`）：导入含 `Settings` 的 `.reg` 或 JSON 后，可编辑 `Use Custom Character`（与 `Custom Character Unlock` 联动的说明已内置）、`Custom Mode`、`AutoRestartOnDeath`、`RegenerateOnDeath`、`Profanity`、`Gore`、`Seasonal Decorations`、`Hide Room Code`、`Share Gameplay Data`、`FOV`、`Camera Bob` 等选项，导出时完整保留原画质/音频/麦克风字段与值类型。
+* **Custom Mode 全链路编辑**：
+  * `Custom Mode Profiles`：挑战配置 CRUD、默认模式/顺序/循环/生命/`rev`、默认环境参数 `defaults.p`（`levelSize`/`fogThickness`/`MaxEntities`/`EntitySpawnDelay`/`propGravity`/`season`/`fireAlarms`/`stallDoors`）、单挑战 `.json` 导入导出、**1~20 关序列编辑器**及活跃 Run 锁定提示。
+* **换装系统**：8 槽位更衣室、13 套 0.10.3 官方模板（含新版 `Wendy` / `Serenity` / `Tina`）、152 件实装服饰 + 7 件 `NotDone` 未实装开关、Steam 内购标签与全服饰一键入包。
 
-### 2. 换装系统与试衣间 (Wardrobe)
-* **八大装备部位管理**：
-  * 上装 (Upper)、下装 (Lower)、鞋子 (Shoes)、帽子 (Hat)、连身装 (FullBody)、面部 (Face)、手腕 (Wrist)、腰部 (Waist)。
-  * 直观卡片式展示，点击即可预览立绘、更换服饰或一键脱下。
-  * 适配 0.10.2 耳机迁移：耳机道具全面归入面部/眼镜 (Face) 槽位，支持与任意帽子同时穿戴。
-* **体型/性别一键切换**：支持在预设中自由切换男性（Male）与女性（Female）角色基础模型。
-* **预设管理系统 (Preset Management)**：
-  * **新建预设**：可基于官方角色预设模板派生新装扮。
-  * **重命名 / 删除**：自由调整各预设名称与顺序。
-  * **档案直修**：直接管理与修改 `Player Profile` 中的 `CustomCharacter`。
-* **一键解锁自定义模式**：一键激活玩家档案中的“自定义模式（Custom Mode Unlock）”。
-* **局内装备看板与一键同步**：
-  * **局内装备状态**：实时对比 Auto Save、Non Linear 和 Non Linear Custom 各存档当前局内穿戴的衣物三件套。
-  * **🔄 同步预设到局内**：一键将当前试衣间搭配的服装三件套直接写入所有已载入存档的局内装备。
+### 3. 物品栏、官方物品过滤与 6 格快捷栏
+* **对照官方 `Custom Mode Inventory` / `Custom Mode Item Categories` 的智能物品选择器**：
+  * 添加/替换 `Collectables` 时提供官方 7 大分类胶囊：**照明 / 工具 / 干扰 / 防护 / 口香糖 / 货币 / 剧情道具**。
+  * **默认隐藏未实装与非当前模式条目**（可通过 **`显示未实装/已隐藏 (N)`** 开关随时展开并查看状态徽章与原因）：
+    * `Collectables`：隐藏 5 个未实装/占位（`FloppyDisk_Basic`、`Compass`、`Last Item`、`Gumball_Black`、`Gumball_Red`）、10 个展示书（`Book1~10`）、7 个场景机关/非背包物（`Balloon`/`StinkBalloon`/`WhoopeeCushion`/`BrokenGlass`/`Leech`/`Fungus`/`NecroEgg`）；`Custom` 模式下同时隐藏 `ArcadeToken`。
+    * `Keys`：默认仅显示 5 把有效钥匙（`Key_Elevator`、`Key_Janitor`、`Key_Common`、`Key_Uncommon`、`Key_Rare`），隐藏 13 把已被替代的彩色钥匙、2 把未实装钥匙（`Key_Epic`/`Key_Legendary`）及 2 把限定模式钥匙（`Key_Van`/`Key_Elevator_Hunt`）。
+    * `Keycards`：`Story`/`Custom` 默认仅显示 `Keycard_01~03`（隐藏 19 张 Descent 电梯卡）；`Descent` 模式下显示全部 22 张。
+  * 标注游戏内真实携带上限（如 `Key_ScrewDriver`、`8Ball`、`Vector Mapping Unit`、`Canine Death Whistle`、`Handsaw_Rusty` 等正常上限 `1`，`Puzzle_Piece` 上限 `176`），仍允许按需编辑至最大堆叠。
+* `Item Hotbar`（6 格）：点击从当前背包指派/互换/清空，删除或替换物品时自动清理/同步引用。
+* 严格固定槽位：`Collectables` **15 格**、`Keys` **15 格**、`Keycards` **24 格**（越界旧槽位提示并保留数据不丢失），`Apparel` 自适应 **6 列**。
+* 数据已同步至 `0.10.3.965`（含 `Fresh Drip Jacket`、`Key_Elevator_Hunt`、`ArcadeToken`/`GlassMarbles` 上限 `999`、`Apparel_HazMat` 隐藏 `Face`/`Wrist`、`Maid Dress` `itemDefId: 2`）。
 
----
+### 4. 完整导入 / 导出（JSON & `.reg`）
+* 支持直接拖拽文件/文件夹导入；自动跳过 `Settings` 与 `SaveBackups` 包装文件并提示原因。
+* **`.reg` 双向完整支持**：已验证 Unity PlayerPrefs 键名哈希（DJB2-XOR 32-bit 与注册表 9/9 精确一致），**「🗂 导出 .reg（直写注册表）」** 可一次性导出 `Auto Save*`、`Non Linear*`、`Custom Mode Profiles`、`Custom Mode Runs`、`Custom Run <id>`、`Character Presets`、`Player Profile` 与 `Settings` 全部键值；也支持从 `.reg` 完整导回编辑。
+* 支持 **「💾 导出 JSON」** 批量导出全部文件，以及每个面板独立的 **「💾 导出当前」**。
 
-### 3. 服装图鉴与一键入包 (Apparel Catalog)
-* **151+ 全服装图鉴**：收录游戏全部官方服饰，配有原版高清立绘与中英双语名称：
-  * **0.10.2 新增免费服饰**：细框眼镜（Thin Eyeglasses，多色适配）。
-  * **0.10.2 新增内购服饰**：女仆装（Maid Dress，男款与女款独立全套）。
-* **多维度筛选**：支持按部位、适用性别快速过滤，内置关键词模糊搜索框。
-* **🎒 一键解锁全部服装入包**：一键将全部 151 款服装注入到所有已载入存档（Auto Save、Non Linear、Non Linear Custom）的背包中，自动计算连续槽位并智能去重。
-* **单件快速加入背包**：在图鉴中直接点击“🎒 加入背包”，即刻添加到当前存档。
-* **Steam 商店内购标注**：
-  * 针对 Steam 商店 DLC 内购服装（泳池派对礼包、警察制服礼包、笑脸面具、女仆装），在试衣间卡片、图鉴和背包槽位均标有专属金色 `[🛒 Steam商店]` 标签并提示对应的礼包信息。
-
----
-
-### 4. 玩家属性与无尽专属 (Player Stats)
-* **奖票修改**：自由修改紫粉色奖票数量（最高支持 21 亿安全上限）。
-* **手电筒电量**：可视化滑块无极调整电量（0-240），配备动态电量图标指示。
-* **背包扩容**：自由设置背包等级（Level 1 - Level 3）。
-* **无尽模式专属选项**：
-  * 修改当前剩余生命值。
-  * 开启 / 关闭“无限生命 (Infinite Lives)”。
-  * 开启 / 关闭“可获得生命 (Can Get Lives)”。
-  * 修改当前探索深度（Depth）。
-
----
-
-### 5. 关卡与探索进度 (Level Progression)
-* **故事模式（Auto Save）**：
-  * 关卡磁带收集可视化。
-  * **一键通关**：一键解锁所有主线关卡磁带。
-* **无尽模式（Non Linear / Custom）**：
-  * 自定义各个房间类型（如 Gym、Pool、Auditorium、Library 等）的访问次数计数器。
-
----
-
-### 6. 物品栏与图鉴编辑器 (Inventory)
-* **全类别支持**：
-  * **可收集物品**（Collectables，固定 15 格）
-  * **钥匙**（Keys，固定 15 格）
-  * **钥匙卡**（Keycards，固定 24 格）
-  * **档案**（Codex）
-  * **磁带录像**（VHS）
-  * **服装道具**（Apparel，自适应多行拓展）
-* **网格交互与槽位保护**：
-  * 真实还原游戏内网格布局，已修复普通物品栏误用自适应计算导致格子超出 15/24 格上限的问题。
-  * 点击空槽位添加物品（带品类搜索和堆叠上限校验）。
-  * 点击已有物品可修改堆叠数量、替换为其他物品或删除。
-* **一键解锁收集**：
-  * 🔓 **一键解锁全档案**（Unlock All Codex）
-  * 🔓 **一键解锁全收集磁带**（Unlock All Collected Tapes）
-* **实体与单据全屏查看器**：
-  * 内置图片查看器，支持平移、缩放，全屏预览实体怪物立绘及档案单据原图。
-
----
-
-### 7. UI/UX 与技术特性
-* **纯静态运行**：无需安装环境，无需后端服务器，所有解析与导出均在浏览器本地内存安全完成，绝不上载用户数据。
-* **多语言国际化 (i18n)**：原生支持简体中文 / 英文一键无缝切换。
-* **暗黑主题风格**：与游戏氛围高度契合的高对比度暗黑视觉设计，配有平滑动画与 Toast 状态提示。
-* **版本兼容检查**：通过 `version.txt` 校验存档版本，遇到版本变动时友好提示或平滑兼容。
-
----
-
-## 📖 使用说明
-
-### 1. 存档位置
-
-#### Steam 云存档目录（推荐使用）
-即便开启或关闭 Steam 云同步，游戏均优先在 Steam 客户端的本地云路径下读写明文 JSON 存档：
-```text
-C:\Program Files (x86)\Steam\userdata\<你的SteamID32>\2099110\remote
-```
-该目录下通常包含以下文件：
-- `Auto Save` / `Auto Save (Slot 2)` ~ `(Slot 10)`：主线剧情模式存档
-- `Non Linear` / `Non Linear (Slot 2)` ~ `(Slot 10)`：无尽模式标准存档
-- `Non Linear Custom` / `Non Linear Custom (Slot 2)` ~ `(Slot 10)`：无尽模式自定义存档
-- `Character Presets`：角色更衣室预设存档
-- `Player Profile`：玩家自定义角色与系统解锁档案
-
-> **提示**：建议在修改前先备份整个 `remote` 文件夹。修改完成后将导出的文件放回该目录覆盖即可。
-
-#### Windows 本地注册表路径
-如需直接编辑或恢复注册表数据，游戏注册表项位于：
-```text
-计算机\HKEY_CURRENT_USER\Software\Xefier Games and Hillcrest Games\The Classrooms
-```
-本编辑器支持直接导入导出完整的 `.reg` 文件，无需手动打开注册表编辑器换算十六进制。
-
----
-
-### 2. 使用步骤
-1. 打开 `index.html`（或访问在线部署页面）。
-2. 点击 **“选择存档文件”**（可多选）或点击 **“选择文件夹”** 直接选中 Steam 的 `remote` 目录。
-3. 页面将自动解析并激活顶部对应的存档徽章。
-4. 切换标签页进行相应修改：
-   - **基础属性**：修改奖票、手电筒、背包等级、无尽生命与深度。
-   - **关卡磁带**：管理已收集的关卡磁带或一键通关。
-   - **物品栏**：自由调整各分类背包槽位物品，或一键补全档案/磁带。
-   - **换装系统**：管理 8 个槽位的服饰预设、切换性别、一键解锁自定义模式或一键全服饰入包。
-5. 点击顶部的 **“💾 导出数据”**，浏览器将自动导出修改后的全部存档文件，覆盖回原存档路径即可进入游戏体验。
+> **建议操作流程**：关闭游戏 → 先备份原存档 → 如需直改注册表主存档（推荐），点击 **「🗂 导出 .reg（直写注册表）」** 并双击导入；如使用 `remote\` 纯文本 JSON，请确保 Steam 重新识别更新后的云端时间戳，否则直接用 `.reg` 最稳。
